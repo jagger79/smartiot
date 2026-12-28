@@ -1,6 +1,6 @@
-package cz.smartiot.zigbee.core.controller;
+package cz.osslite.smartiot.zigbee.core.controller;
 
-import cz.smartiot.zigbee.core.service.ZigbeeDongleInitService;
+import cz.osslite.smartiot.zigbee.core.service.ZigbeeDongleInitService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;

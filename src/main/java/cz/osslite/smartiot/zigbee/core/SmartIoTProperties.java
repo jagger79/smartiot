@@ -1,4 +1,4 @@
-package cz.smartiot.zigbee.core;
+package cz.osslite.smartiot.zigbee.core;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.Valid;

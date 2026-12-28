@@ -1,4 +1,4 @@
-package cz.smartiot.zigbee.core.config;
+package cz.osslite.smartiot.zigbee.core.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +12,7 @@ import org.springframework.context.event.EventListener;
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
 @RequiredArgsConstructor
 @Slf4j
-class MqttConfiguration {
+class StartConfiguration {
     @EventListener
     public void initialize(ApplicationStartedEvent event) {
     }

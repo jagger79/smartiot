@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>cz.rj.smartiot</groupId>
+    <groupId>cz.osslite.smartiot</groupId>
     <artifactId>smartiot</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <description>SUJ - Smart Universal IoT</description>
@@ -20,11 +20,16 @@
 
         <spring-boot.version>${project.parent.version}</spring-boot.version>
 
-        <mapstruct.version>1.7.0.Beta2</mapstruct.version>
+        <mapstruct.version>1.7.0</mapstruct.version>
         <mapstruct-processor.version>${mapstruct.version}</mapstruct-processor.version>
-        <postgresql.version>42.7.14</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <spring-ai-bom.version>2.1.1</spring-ai-bom.version>
         <hibernate-jpamodelgen.version>8.0.0.Beta1</hibernate-jpamodelgen.version>
+        <swagger-annotations.version>3.0.0</swagger-annotations.version>
+        <commons-collections4.version>4.6.0</commons-collections4.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <commons-io.version>2.22.0</commons-io.version>
+
         <testArgLine/>
     </properties>
 
@@ -113,25 +118,6 @@
                     <argLine>@{testArgLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
                 </configuration>
             </plugin>
-            <!-- git-commit-id-maven-plugin -->
-            <plugin>
-                <groupId>io.github.git-commit-id</groupId>
-                <artifactId>git-commit-id-maven-plugin</artifactId>
-                <version>10.0.0</version>
-                <configuration>
-                    <failOnNoGitDirectory>false</failOnNoGitDirectory>
-                    <verbose>false</verbose>
-                    <offline>true</offline>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>revision</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
             <!-- spring-boot-maven-plugin -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -150,7 +136,7 @@
             <plugin>
                 <groupId>org.openapitools</groupId>
                 <artifactId>openapi-generator-maven-plugin</artifactId>
-                <version>7.21.0</version>
+                <version>7.29.0</version>
                 <configuration>
                     <!-- https://github.com/OpenAPITools/openapi-generator/blob/master/docs/configuration.md -->
                     <!-- https://github.com/OpenAPITools/openapi-generator/tree/master/modules/openapi-generator-maven-plugin -->
@@ -182,8 +168,8 @@
                         </goals>
                         <configuration>
                             <inputSpec>src/main/docs/data-convertor-api.yaml</inputSpec>
-                            <apiPackage>cz.smartiot.api.core</apiPackage>
-                            <modelPackage>cz.smartiot.api.core.model</modelPackage>
+                            <apiPackage>cz.smartiot.core.api</apiPackage>
+                            <modelPackage>cz.smartiot.core.model</modelPackage>
                         </configuration>
                     </execution>
                     <execution>
@@ -265,10 +251,6 @@
         <!-- OpenApi/JSON/Mapping utilities -->
         <!-- ############################################################################################ -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-json</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.openapitools</groupId>
             <artifactId>jackson-databind-nullable</artifactId>
             <version>0.2.13</version>
@@ -276,7 +258,7 @@
         <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations</artifactId>
-            <version>3.0.0</version>
+            <version>${swagger-annotations.version}</version>
         </dependency>
 
         <!-- ############################################################################################ -->
@@ -311,17 +293,17 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-collections4</artifactId>
-            <version>4.5.0</version>
+            <version>${commons-collections4.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
-            <version>3.20.0</version>
+            <version>${commons-lang3.version}</version>
         </dependency>
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-            <version>2.21.0</version>
+            <version>${commons-io.version}</version>
         </dependency>
         <dependency>
             <groupId>commons-logging</groupId>

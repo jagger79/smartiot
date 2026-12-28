@@ -1,4 +1,4 @@
-package cz.smartiot.zigbee.core.service;
+package cz.osslite.smartiot.zigbee.core.service;
 
 import jssc.SerialPort;
 import jssc.SerialPortEvent;
@@ -30,15 +30,15 @@ public class MyPortListener implements SerialPortEventListener {
             }
         } else if (event.isCTS()) { // CTS line has changed state
             if (event.getEventValue() == 1) { // line is ON
-                System.out.println("CTS - ON");
+                log.info("CTS - ON");
             } else {
-                System.out.println("CTS - OFF");
+                log.info("CTS - OFF");
             }
         } else if (event.isDSR()) { // DSR line has changed state
             if (event.getEventValue() == 1) { // line is ON
-                System.out.println("DSR - ON");
+                log.info("DSR - ON");
             } else {
-                System.out.println("DSR - OFF");
+                log.info("DSR - OFF");
             }
         }
         log.info("listener,received,value={},type={}", String.format("%02X", event.getEventValue()), event.getEventType());

@@ -1,0 +1,200 @@
+# Název workflow, který se zobrazuje v GitHub Actions.
+name: Continuous Integration
+
+# Události, které workflow spouštějí.
+on:
+  # Spuštění po pushi do určené větve.
+  push:
+    # Workflow reaguje pouze na změny v těchto větvích.
+    branches:
+      - master
+      - release/*
+    # Push musí zároveň změnit alespoň jednu z uvedených cest.
+    paths:
+      - "*/**"
+  # Umožňuje ruční spuštění z karty Actions v GitHubu.
+  workflow_dispatch:
+
+# Oprávnění tokenu GITHUB_TOKEN pro celý workflow.
+permissions:
+  contents: read # Umožňuje checkout a čtení zdrojového kódu.
+  packages: write # Umožňuje publikovat Docker image do GHCR.
+
+# Pravidla pro souběžná spuštění workflow.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }} # Oddělená skupina pro workflow a větev/tag.
+  cancel-in-progress: true # Zruší starší běh stejné skupiny, pokud začne nový.
+
+# Jednotlivé úlohy workflow.
+jobs:
+  # Ověření a sestavení Java backendu.
+  build-maven:
+    name: build maven
+    runs-on: [local_runner2, ubuntu-latest]
+
+    # Výchozí adresář pro shellové příkazy v této úloze.
+    defaults:
+      run:
+        working-directory: ./
+
+    # Kroky backendové úlohy, provádějí se postupně.
+    steps:
+      # Stáhne zdrojový kód repozitáře na runner.
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      # Nainstaluje a nastaví Javu
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: pom.xml
+
+      # Sestaví Maven projekt; spustí testy a vytvoří balíček.
+      - name: Run Maven
+        run: chmod +x mvnw && ./mvnw clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: application
+          path: |
+            target/*.jar
+            Dockerfile
+
+  # Sestavení a publikace Docker image; čeká na obě předchozí úlohy.
+  build-docker:
+    name: Build and publish Docker images # Název úlohy v přehledu Actions.
+    if: github.event_name != 'pull_request' # Nepublikuje image při pull requestu.
+    runs-on: [local_runner2, ubuntu-latest] # Úloha běží na GitHub-hosted Ubuntu runneru.
+    environment: production
+    # Sestavování image začne až po úspěšném dokončení těchto úloh.
+    needs:
+      - build-maven
+
+    # Nastavení paralelního sestavení více image.
+    strategy:
+      fail-fast: false # Chyba u jedné image nezruší sestavování druhé.
+      matrix:
+        # Každá položka vytvoří samostatné spuštění této úlohy.
+        include:
+          # Konfigurace image Spring Boot backendu.
+          - name: backend
+            context: . # Build context předaný Dockeru.
+            dockerfile: Dockerfile # Dockerfile backendu.
+            image: mqtt # Název image v GHCR.
+
+    # Kroky pro sestavení a publikaci každé image.
+    steps:
+      - name: Download JAR
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: application
+          path: .
+
+      # Stáhne zdrojový kód repozitáře na runner.
+      #- name: Checkout
+      #  uses: actions/checkout@v7.0.1
+
+      # Připraví Docker Buildx pro sestavení image.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+
+      - name: Prepare isolated Docker config
+        run: |
+          DOCKER_HOST_URL="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
+          mkdir -p "${RUNNER_TEMP}/.docker"
+          echo "DOCKER_HOST=${DOCKER_HOST_URL}" >> "$GITHUB_ENV"
+          echo "DOCKER_CONFIG=${RUNNER_TEMP}/.docker" >> "$GITHUB_ENV"
+
+
+      # Přihlásí se k GitHub Container Registry pomocí tokenu workflow.
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io # Adresa GitHub Container Registry.
+          username: ${{ github.actor }} # Uživatel, který spustil workflow.
+          password: ${{ secrets.GITHUB_TOKEN }} # Krátkodobý token s oprávněním packages: write.
+
+      # Vypočítá názvy a tagy výsledné image.
+      - name: Generate image metadata
+        id: meta # ID kroku pro čtení jeho výstupů v dalších krocích.
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }} # Plný název image v GHCR.
+          # Tagy: commit SHA vždy, stable pro main a canary pro canary_development.
+          #tags: |
+          #  type=sha # Tag odvozený od identifikátoru commitu.
+          tags: |
+            type=raw,value=latest
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }} # Tag stable pouze na větvi main.
+            type=raw,value=canary,enable=${{ github.ref == 'refs/heads/canary_development' }} # Tag canary pouze na canary větvi.
+
+      # Sestaví image a nahraje ji do GHCR.
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }} # Adresář se soubory pro sestavení.
+          file: ${{ matrix.dockerfile }} # Cesta k Dockerfile.
+          push: true # Po sestavení image publikuje do GHCR.
+          tags: ${{ steps.meta.outputs.tags }} # Použije tagy vytvořené krokem meta.
+          labels: ${{ steps.meta.outputs.labels }} # Přidá metadata labels vytvořené krokem meta.
+          cache-from: type=gha,scope=${{ matrix.name }} # Načte cache Buildx pro tuto image.
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }} # Uloží maximum vrstev do GitHub Actions cache.
+
+      - name: Upload JAR to server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          port: ${{ vars.DEPLOY_PORT }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "target/*.jar"
+          target: /apps/playground
+          strip_components: 1
+
+      - name: Deploy to Kubernetes
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          port: ${{ vars.DEPLOY_PORT }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            echo ahoj
+
+#kubectl set image deployment/mqtt \
+#mqtt=ghcr.io/${{ github.repository_owner }}/mqtt:stable
+#kubectl rollout status deployment/mqtt
+
+########################### MOJE ÚPRAVY #########
+      - name: Pull stable images from GHCR over SSH
+        uses: appleboy/ssh-action@v1
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          port: 22
+        #  username: ${{ secrets.DEPLOY_USER }}
+          username: jan
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+        #  fingerprint: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
+          envs: GHCR_USER,GHCR_TOKEN,OWNER
+          script: |
+            set -eu
+            echo "$OWNER"
+            DOCKER_HOST_URL=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+            export DOCKER_HOST="$DOCKER_HOST_URL"
+            config_dir=$(mktemp -d)
+            trap 'rm -f "$config_dir/config.json"; rmdir "$config_dir"' EXIT
+            export DOCKER_CONFIG="$config_dir"
+            printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            unset GHCR_TOKEN
+            owner=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
+            docker pull "ghcr.io/${owner}/mqtt:stable"
+

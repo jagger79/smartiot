@@ -1,10 +1,13 @@
-package cz.smartiot.zigbee.core.controller;
+package cz.osslite.smartiot.zigbee.core.controller;
 
-import cz.smartiot.api.core.model.ErrorResponseDto;
-import cz.smartiot.zigbee.core.ServiceProperties;
+import cz.osslite.smartiot.zigbee.core.ServiceProperties;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.http.HttpHeaders;
@@ -13,17 +16,20 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.OffsetDateTime;
+import java.util.Map;
 
 @Slf4j
 @ControllerAdvice
 @RequiredArgsConstructor
-public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+public class ExceptionHandler extends ResponseEntityExceptionHandler {
     private final ServiceProperties props;
 
+    @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex,
             Object bodyNotUsed,
@@ -33,16 +39,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         var h = new HttpHeaders();
 
         HttpStatus status = getStatusFrom(ex);
-        var body = new ErrorResponseDto()
+        var body = ErrorResponseDto.builder()
+                .code(ex.getClass().getSimpleName())
+                .path(((ServletWebRequest) request).getRequest().getRequestURI())
                 .status(status.value())
-                .error(ex.getClass().getSimpleName())
                 .message(ex.getMessage())
-                .timestamp(OffsetDateTime.now());
+                .timestamp(OffsetDateTime.now())
+                .build();
         //.path(request.getRequestURI());
 
         if (status.is4xxClientError()) {
             if (status != HttpStatus.UNAUTHORIZED) {
-                log.warn("exception,{},{}", body.getError(), body.getMessage());
+                log.warn("exception,{},{}", body.getCode(), body.getMessage());
             }
         } else {
             log.error("", ex);
@@ -72,5 +80,40 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         Integer code = (Integer) request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         HttpStatus status = HttpStatus.resolve(code);
         return (status != null) ? status : HttpStatus.INTERNAL_SERVER_ERROR;
+    }
+
+    @Data
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    @Builder
+    public static class ErrorResponseDto {
+        /**
+         * Error code
+         */
+        String code;
+        /**
+         * Simple explanation
+         */
+        @Builder.Default
+        String message = "error";
+        /**
+         * Error's source service
+         */
+        String source;
+        /**
+         * Http status for the error
+         */
+        Integer status;
+        /**
+         * More errors
+         */
+        Map<String, String> errors;
+        /**
+         * Url path called
+         */
+        String path;
+        /**
+         * When error happened
+         */
+        OffsetDateTime timestamp;
     }
 }

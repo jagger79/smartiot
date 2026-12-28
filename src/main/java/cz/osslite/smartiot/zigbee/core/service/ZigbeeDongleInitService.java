@@ -1,4 +1,4 @@
-package cz.smartiot.zigbee.core.service;
+package cz.osslite.smartiot.zigbee.core.service;
 
 import com.zsmartsystems.zigbee.*;
 import com.zsmartsystems.zigbee.app.basic.ZigBeeBasicServerExtension;
