@@ -28,5 +28,10 @@ public class ZigbeeController {
     public ResponseEntity<Object> network() throws Exception {
         return ResponseEntity.ok(service.startNetworkManager());
     }
+
+    @RequestMapping("permit")
+    public ResponseEntity<Object> permit(@RequestParam Integer duration) throws Exception {
+        return ResponseEntity.ok(service.permit(duration));
+    }
 }
 

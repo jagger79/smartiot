@@ -19,6 +19,7 @@ import jssc.SerialPort;
 import jssc.SerialPortList;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.support.GenericWebApplicationContext;
@@ -36,6 +37,7 @@ import static jssc.SerialPort.*;
 public class ZigbeeDongleInitService {
     private final GenericWebApplicationContext context;
     private final ObjectProvider<ZigBeeDongleEzsp> dongleProvider;
+    private final ObjectProvider<ZigBeeNetworkManager> nmProvider;
 
     public HashSet<String> getSerialPorts() {
         var ports = new HashSet<String>();
@@ -51,14 +53,6 @@ public class ZigbeeDongleInitService {
                 port.addEventListener(listener);
                 var ret = port.writeBytes(new byte[]{1, 10, 12, 0, 3, 8, 11, 12, 7, 14});
                 log.info("written,port={},succeeded={}", portName, ret);
-
-                try {
-                    synchronized (listener) {
-                        listener.wait(10 * 1000);
-                    }
-                } catch (Exception e) {
-                    log.error("", e);
-                }
 
                 try {
                     port.closePort();
@@ -123,6 +117,16 @@ public class ZigbeeDongleInitService {
         ZigBeeStatus initResponse = networkManager.initialize();
         if (initResponse != ZigBeeStatus.SUCCESS) {
             throw new RuntimeException("Error initializing ZigBeeNetworkManager");
+        }
+
+        IO.println("test");
+        try {
+            context.registerBean(ZigBeeNetworkManager.class, () -> networkManager, bd -> {
+                bd.setDestroyMethodName("shutdown");
+            });
+        } catch (Exception e) {
+            return Map.of("dongle", "initialized",
+                    "registration", "failed: " + e.getMessage());
         }
 
         log.info("recreating current...,networkKey={},PAN ID={},Extended PAN ID={},Channel={},ezsp.firmware={},{},{}",
@@ -190,10 +194,15 @@ public class ZigbeeDongleInitService {
         attrs.put("PAN_ID", networkManager.getZigBeePanId());
         attrs.put("Extended_PAN_ID", networkManager.getZigBeeExtendedPanId());
         attrs.put("Channel", networkManager.getZigBeeChannel());
-            attrs.put("dongle.version", dongle.getVersionString());
+        attrs.put("dongle.version", dongle.getVersionString());
         attrs.put("IeeeAddress", dongle.getIeeeAddress());
         return Map.of("network", "initialized",
                 "status", status,
                 "attrs", attrs);
+    }
+
+    public ZigBeeStatus permit(Integer duration) throws BeansException {
+        var networkManager = nmProvider.getIfAvailable();
+        return networkManager.permitJoin(duration);
     }
 }

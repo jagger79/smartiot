@@ -13,8 +13,7 @@ import org.springframework.context.event.EventListener;
 @RequiredArgsConstructor
 @Slf4j
 class MqttConfiguration {
-
-    @EventListener(ApplicationStartedEvent.class)
+    @EventListener
     public void initialize(ApplicationStartedEvent event) {
     }
 }

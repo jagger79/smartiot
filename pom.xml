@@ -6,24 +6,25 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
     <groupId>cz.rj.smartiot</groupId>
     <artifactId>smartiot</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <description>TBD</description>
+    <description>SUJ - Smart Universal IoT</description>
 
     <properties>
         <java.version>25</java.version>
 
         <spring-boot.version>${project.parent.version}</spring-boot.version>
 
-        <micrometer.version>1.16.0</micrometer.version>
-        <micrometer-tracing.version>1.6.0</micrometer-tracing.version>
-        <mapstruct-processor.version>1.6.3</mapstruct-processor.version>
-        <hibernate-jpamodelgen.version>7.2.0.CR2</hibernate-jpamodelgen.version>
+        <mapstruct.version>1.7.0.Beta2</mapstruct.version>
+        <mapstruct-processor.version>${mapstruct.version}</mapstruct-processor.version>
+        <postgresql.version>42.7.14</postgresql.version>
+        <spring-ai-bom.version>2.1.1</spring-ai-bom.version>
+        <hibernate-jpamodelgen.version>8.0.0.Beta1</hibernate-jpamodelgen.version>
         <testArgLine/>
     </properties>
 
@@ -38,6 +39,7 @@
         <plugins>
             <!-- maven-compiler-plugin -->
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <compilerArgs>
@@ -69,6 +71,7 @@
             </plugin>
             <!-- maven-checkstyle-plugin -->
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
                 <version>3.6.0</version>
                 <executions>
@@ -92,6 +95,7 @@
             </plugin>
             <!-- maven-dependency-plugin -->
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
                     <execution>
@@ -103,6 +107,7 @@
             </plugin>
             <!-- maven-surefire-plugin -->
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <argLine>@{testArgLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
@@ -112,7 +117,7 @@
             <plugin>
                 <groupId>io.github.git-commit-id</groupId>
                 <artifactId>git-commit-id-maven-plugin</artifactId>
-                <version>9.0.2</version>
+                <version>10.0.0</version>
                 <configuration>
                     <failOnNoGitDirectory>false</failOnNoGitDirectory>
                     <verbose>false</verbose>
@@ -135,7 +140,7 @@
                     <execution>
                         <goals>
                             <goal>build-info</goal>
-                            <goal>process-aot</goal>
+                            <!--<goal>process-aot</goal>-->
                             <goal>repackage</goal>
                         </goals>
                     </execution>
@@ -145,7 +150,7 @@
             <plugin>
                 <groupId>org.openapitools</groupId>
                 <artifactId>openapi-generator-maven-plugin</artifactId>
-                <version>7.17.0</version>
+                <version>7.21.0</version>
                 <configuration>
                     <!-- https://github.com/OpenAPITools/openapi-generator/blob/master/docs/configuration.md -->
                     <!-- https://github.com/OpenAPITools/openapi-generator/tree/master/modules/openapi-generator-maven-plugin -->
@@ -197,6 +202,18 @@
         </plugins>
     </build>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <!-- ############################################################################################ -->
         <!-- SPRING dependencies -->
@@ -231,10 +248,14 @@
             <artifactId>micrometer-tracing-bridge-brave</artifactId>
         </dependency>
         <dependency>
-            <!-- https://docs.micrometer.io/micrometer/reference/implementations/elastic.html -->
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-registry-elastic</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-micrometer-tracing-brave</artifactId>
         </dependency>
+        <!--<dependency>-->
+        <!--    &lt;!&ndash; https://docs.micrometer.io/micrometer/reference/implementations/elastic.html &ndash;&gt;-->
+        <!--    <groupId>io.micrometer</groupId>-->
+        <!--    <artifactId>micrometer-registry-elastic</artifactId>-->
+        <!--</dependency>-->
         <!--<dependency>-->
         <!--<groupId>io.micrometer</groupId>-->
         <!--<artifactId>micrometer-registry-graphite</artifactId>-->
@@ -250,12 +271,12 @@
         <dependency>
             <groupId>org.openapitools</groupId>
             <artifactId>jackson-databind-nullable</artifactId>
-            <version>0.2.8</version>
+            <version>0.2.13</version>
         </dependency>
         <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations</artifactId>
-            <version>2.2.40</version>
+            <version>3.0.0</version>
         </dependency>
 
         <!-- ############################################################################################ -->
@@ -268,7 +289,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.8</version>
+            <version>${postgresql.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -285,7 +306,7 @@
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
-            <version>1.6.3</version>
+            <version>${mapstruct.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -320,6 +341,22 @@
                     <artifactId>slf4j-reload4j</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+
+        <!-- ############################################################################################ -->
+        <!-- AI dependencies -->
+        <!-- ############################################################################################ -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-client-chat</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-mcp</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>mcp-spring-webmvc</artifactId>
         </dependency>
 
         <!-- ******************************************************************************************** -->
