@@ -64,7 +64,7 @@ jobs:
       - run: echo "Starting kubectl deployment"
       - run: |
           version=$(curl -Ls https://dl.k8s.io/release/stable.txt)
-          && curl -sLO "https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl" -o kubectl
+           curl -sLO "https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl" -o kubectl
       - run: cmod +x kubectl
       - run: ls -la && env
       - run: mkdir -p ./.kube && echo ${{ secrets.KUBE_CONFIG_DATA }} > ./.kube/config
