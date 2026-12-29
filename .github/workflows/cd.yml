@@ -84,11 +84,11 @@ jobs:
         with:
           version: latest
           config: ${{ secrets.KUBE_CONFIG_DATA }}
-          command: set image --record deployment/${{ IMAGE_NAME }} container=${{ CONTAINER }}
+          command: set image --record deployment/${{ env.IMAGE_NAME }} container=${{ CONTAINER }}
 
       - name: verify deployment
         uses: steebchen/kubectl@v2.1.1
         with:
           version: latest
           config: ${{ secrets.KUBE_CONFIG_DATA }}
-          command: 'rollout status deployment/${{ IMAGE_NAME }}'
+          command: 'rollout status deployment/${{ env.IMAGE_NAME }}'
