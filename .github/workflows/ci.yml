@@ -30,7 +30,7 @@ jobs:
   # Ověření a sestavení Java backendu.
   build-maven:
     name: build maven
-    runs-on: [local_runner2, ubuntu-latest]
+    runs-on: [ ubuntu-latest ]
 
     # Výchozí adresář pro shellové příkazy v této úloze.
     defaults:
@@ -61,14 +61,15 @@ jobs:
         with:
           name: application
           path: |
-            target/*.jar
+            target/*-uber.jar
             Dockerfile
+          if-no-files-found: error
 
   # Sestavení a publikace Docker image; čeká na obě předchozí úlohy.
   build-docker:
     name: Build and publish Docker images # Název úlohy v přehledu Actions.
     if: github.event_name != 'pull_request' # Nepublikuje image při pull requestu.
-    runs-on: [local_runner2, ubuntu-latest] # Úloha běží na GitHub-hosted Ubuntu runneru.
+    runs-on: [ ubuntu-latest ] # Úloha běží na GitHub-hosted Ubuntu runneru.
     environment: production
     # Sestavování image začne až po úspěšném dokončení těchto úloh.
     needs:
@@ -76,7 +77,7 @@ jobs:
 
     # Nastavení paralelního sestavení více image.
     strategy:
-      fail-fast: false # Chyba u jedné image nezruší sestavování druhé.
+      fail-fast: true # Chyba u jedné image nezruší sestavování druhé.
       matrix:
         # Každá položka vytvoří samostatné spuštění této úlohy.
         include:
@@ -166,11 +167,11 @@ jobs:
           script: |
             echo ahoj
 
-#kubectl set image deployment/mqtt \
-#mqtt=ghcr.io/${{ github.repository_owner }}/mqtt:stable
-#kubectl rollout status deployment/mqtt
+      #kubectl set image deployment/mqtt \
+      #mqtt=ghcr.io/${{ github.repository_owner }}/mqtt:stable
+      #kubectl rollout status deployment/mqtt
 
-########################### MOJE ÚPRAVY #########
+      ########################### MOJE ÚPRAVY #########
       - name: Pull stable images from GHCR over SSH
         uses: appleboy/ssh-action@v1
         env:
@@ -180,10 +181,10 @@ jobs:
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           port: 22
-        #  username: ${{ secrets.DEPLOY_USER }}
+          #  username: ${{ secrets.DEPLOY_USER }}
           username: jan
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-        #  fingerprint: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
+          #  fingerprint: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
           envs: GHCR_USER,GHCR_TOKEN,OWNER
           script: |
             set -eu

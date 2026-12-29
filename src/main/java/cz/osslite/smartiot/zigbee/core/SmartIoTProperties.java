@@ -1,6 +1,5 @@
 package cz.osslite.smartiot.zigbee.core;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
@@ -26,11 +25,6 @@ public class SmartIoTProperties implements InitializingBean {
     @NestedConfigurationProperty
     @Valid
     final PublisherConfig publisher = new PublisherConfig();
-
-    @PostConstruct
-    public void initialize() {
-        log.info("Initializing SmartIoT properties");
-    }
 
     @Override
     public void afterPropertiesSet() throws Exception {
