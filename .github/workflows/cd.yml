@@ -9,7 +9,7 @@ name: Continuous Deployment
 on:
   workflow_run:
     workflows:
-      - build-docker
+      - 'build-docker'
     types:
       - completed
     branches:
@@ -62,25 +62,35 @@ jobs:
 
     steps:
       - run: echo "Starting kubectl deployment"
-      - run: env
-
-      - name: deploy to cluster
-        uses: steebchen/kubectl@v2.1.1
-        with: # defaults to latest kubectl binary version
-          config: ${{ secrets.KUBE_CONFIG_DATA }}
-          command: get pod
-
-      - name: deploy to cluster
-        uses: steebchen/kubectl@v2.1.1
+      - run: |
+          version=$(curl -Ls https://dl.k8s.io/release/stable.txt)
+          && curl -sLO "https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl" -o kubectl
+      - run: cmod +x kubectl
+      - run: ls -la && env
+      - run: mkdir -p ./.kube && echo ${{ secrets.KUBE_CONFIG_DATA }} > ./.kube/config
+      - run: kubectl get pod
+      - shell: bash
         background: true
-        with:
-          version: latest
-          config: ${{ secrets.KUBE_CONFIG_DATA }}
-          command: set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+        run: kubectl set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+      - run: kubectl rollout status deployment/${{ env.IMAGE_NAME }}
 
-      - name: verify deployment
-        uses: steebchen/kubectl@v2.1.1
-        with:
-          version: latest
-          config: ${{ secrets.KUBE_CONFIG_DATA }}
-          command: 'rollout status deployment/${{ env.IMAGE_NAME }}'
+#      - name: deploy to cluster
+#        uses: steebchen/kubectl@v2.1.1
+#        with: # defaults to latest kubectl binary version
+#          config: ${{ secrets.KUBE_CONFIG_DATA }}
+#          command: get pod
+#
+#      - name: deploy to cluster
+#        uses: steebchen/kubectl@v2.1.1
+#        background: true
+#        with:
+#          version: latest
+#          config: ${{ secrets.KUBE_CONFIG_DATA }}
+#          command: set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+#
+#      - name: verify deployment
+#        uses: steebchen/kubectl@v2.1.1
+#        with:
+#          version: latest
+#          config: ${{ secrets.KUBE_CONFIG_DATA }}
+#          command: 'rollout status deployment/${{ env.IMAGE_NAME }}'
