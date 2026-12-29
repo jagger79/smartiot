@@ -65,7 +65,7 @@ jobs:
       - run: |
           version=$(curl -Ls https://dl.k8s.io/release/stable.txt)
            curl -sLO "https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl" -o kubectl
-      - run: cmod +x kubectl
+      - run: chmod +x kubectl
       - run: ls -la && env
       - run: mkdir -p ./.kube && echo ${{ secrets.KUBE_CONFIG_DATA }} > ./.kube/config
       - run: kubectl get pod
