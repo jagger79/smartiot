@@ -68,7 +68,7 @@ jobs:
       - run: chmod +x kubectl
       - run: ls -la && env
       - run: mkdir -p .kube
-      - run: echo ${{ secrets.KUBE_CONFIG_DATA }} > .kube/config
+      - run: 'echo ${{ secrets.KUBE_CONFIG_DATA }} > .kube/config'
       - run: kubectl get pod
       - shell: bash
         background: true
