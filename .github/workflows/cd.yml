@@ -68,7 +68,7 @@ jobs:
       - run: kubectl --kubeconfig=/tmp/config get pod
 
       - shell: bash
-        background: true
+        #background: true
         run: kubectl --kubeconfig=/tmp/config create deployment ${{ env.IMAGE_NAME }} --image=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }} --port=8080
       - run: kubectl --kubeconfig=/tmp/config expose deployment ${{ env.IMAGE_NAME }} --port=8080 --target-port=8080
 
