@@ -39,11 +39,8 @@ concurrency:
 
 env:
   IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
-  IMAGE_REGISTRY_USER: ${{ github.actor }}
-  IMAGE_REGISTRY_PASSWORD: ${{ github.token }}
-  GITHUB_REPO: ${{ github.repository }}
   IMAGE_NAME: "smartiot"
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
 
 ###########################################################################
 # JOBS
@@ -67,13 +64,14 @@ jobs:
            curl -sLO "https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl" -o kubectl
       - run: chmod +x kubectl
       - run: ls -la && env
-      - run: mkdir -p .kube
-      - run: 'echo ${{ secrets.KUBE_CONFIG_DATA }} > .kube/config'
-      - run: kubectl get pod
+      - run: echo "${{ env.KUBE_CONFIG_DATA }}" | base64 -d > /tmp/config
+      - run: kubectl --kubeconfig=/tmp/config get pod
+
       - shell: bash
         background: true
-        run: kubectl set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
-      - run: kubectl rollout status deployment/${{ env.IMAGE_NAME }}
+        run: kubectl --kubeconfig=/tmp/config set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+
+      - run: kubectl --kubeconfig=/tmp/config rollout status deployment/${{ env.IMAGE_NAME }}
 
 #      - name: deploy to cluster
 #        uses: steebchen/kubectl@v2.1.1
