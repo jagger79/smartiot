@@ -109,7 +109,7 @@ jobs:
       - name: "list env & dir"
         shell: bash
         background: true
-        run: env && ls -la
+        run: env && ls -laR
 
       # Připraví Docker Buildx pro sestavení image.
       - name: Set up Docker Buildx
