@@ -3,7 +3,6 @@ spring:
     hibernate:
       ddl-auto: validate
   datasource:
-    #url: jdbc:postgresql://localhost:5432/smartiot
     url: jdbc:postgresql://devel.osslite.cz:5433/smartiot
     username: smartiot
     password: smartiot
@@ -14,3 +13,7 @@ spring:
   liquibase:
     change-log: classpath:/db/changelog.xml
     default-schema: smartiot
+
+logging:
+  structured:
+    ecs.service.environment: dev

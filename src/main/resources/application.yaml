@@ -63,7 +63,7 @@ spring.jackson:
 logging:
   structured:
     ecs.service.environment: prod
-    #format.console: ecs
+    format.console: ecs
   level:
     ROOT: info
     com.zsmartsystems: trace
