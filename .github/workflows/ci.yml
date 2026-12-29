@@ -146,8 +146,8 @@ jobs:
           #  type=sha # Tag odvozený od identifikátoru commitu.
           tags: |
             type=raw,value=latest
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }} # Tag stable pouze na větvi main.
-            type=raw,value=canary,enable=${{ github.ref == 'refs/heads/canary_development' }} # Tag canary pouze na canary větvi.
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
+            type=raw,value=canary,enable=${{ github.ref == 'refs/heads/canary_development' }}
 
       # Sestaví image a nahraje ji do GHCR.
       - name: Build and push Docker image
