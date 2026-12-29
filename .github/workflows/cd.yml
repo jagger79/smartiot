@@ -30,6 +30,7 @@ on:
         description: "Target environment for deployment"
         required: true
         default: "dev"
+        type: choice
         options:
           - dev
           - int
