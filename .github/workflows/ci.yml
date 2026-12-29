@@ -14,6 +14,7 @@ on:
       - "src/main/**"
       - "Dockerfile"
       - "pom*"
+      - ".github/**"
 
   schedule:
     - cron: '30 3 * * 1-5'
@@ -78,9 +79,9 @@ jobs:
   # Docker & push #######################################################################
   build-docker:
     name: Build and publish Docker
+    timeout-minutes: 5
     if: github.event_name != 'pull_request'
     runs-on: [ ubuntu-latest ]
-    # Sestavování image začne až po úspěšném dokončení těchto úloh.
     needs:
       - build
 
@@ -113,7 +114,7 @@ jobs:
 
       # Připraví Docker Buildx pro sestavení image.
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Prepare isolated Docker config
         run: |
@@ -124,7 +125,7 @@ jobs:
 
       # Přihlásí se k GitHub Container Registry pomocí tokenu workflow.
       - name: Log in to GitHub Container Registry (ghcr.io)
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4.8.0
         with:
           # Adresa GitHub Container Registry
           registry: ghcr.io
@@ -136,7 +137,7 @@ jobs:
       # Vypočítá názvy a tagy výsledné image.
       - name: Generate image metadata
         id: docker-metadata
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6.2.0
         with:
           # Plný název image v GHCR
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
@@ -150,7 +151,7 @@ jobs:
 
       # Sestaví image a nahraje ji do GHCR.
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7.4.0
         with:
           context: ${{ matrix.context }} # Adresář se soubory pro sestavení.
           file: ${{ matrix.dockerfile }} # Cesta k Dockerfile.

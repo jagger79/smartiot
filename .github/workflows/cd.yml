@@ -15,14 +15,6 @@ on:
     branches:
       - develop
 
-  # Publish #############################################################################
-  #  publish-dev:
-  #    needs: build-docker
-  #    uses: ./.github/workflows/cd.yml
-  #    if: ${{ github.ref == 'refs/heads/develop' }}
-  #    with:
-  #      deploy_target: dev
-
   # Umožňuje ruční spuštění z karty Actions v GitHubu.
   workflow_dispatch:
     inputs:
@@ -84,7 +76,7 @@ jobs:
         with:
           version: latest
           config: ${{ secrets.KUBE_CONFIG_DATA }}
-          command: set image --record deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+          command: set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
 
       - name: verify deployment
         uses: steebchen/kubectl@v2.1.1
