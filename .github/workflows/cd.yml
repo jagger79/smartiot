@@ -49,8 +49,8 @@ env:
   IMAGE_REGISTRY_USER: ${{ github.actor }}
   IMAGE_REGISTRY_PASSWORD: ${{ github.token }}
   GITHUB_REPO: ${{ github.repository }}
-  IMAGE_NAME: smartiot
-  CONTAINER: ${{ IMAGE_REGISTRY }}/${{ IMAGE_NAME }}
+  IMAGE_NAME: "smartiot"
+  CONTAINER: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 ###########################################################################
