@@ -1,0 +1,94 @@
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+# https://docs.github.com/en/actions/reference/workflows-and-actions/variables
+name: Continuous Deployment
+
+###########################################################################
+# Start events
+###########################################################################
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
+on:
+  workflow_run:
+    workflows:
+      - build-docker
+    types:
+      - completed
+    branches:
+      - develop
+
+  # Publish #############################################################################
+  #  publish-dev:
+  #    needs: build-docker
+  #    uses: ./.github/workflows/cd.yml
+  #    if: ${{ github.ref == 'refs/heads/develop' }}
+  #    with:
+  #      deploy_target: dev
+
+  # Umožňuje ruční spuštění z karty Actions v GitHubu.
+  workflow_dispatch:
+    inputs:
+      deploy_target:
+        description: "Target environment for deployment"
+        required: true
+        default: "dev"
+        options:
+          - dev
+          - int
+          - uat1
+          - preprod
+          - prod
+
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency
+concurrency:
+  # Oddělená skupina pro workflow a větev/tag.
+  group: ${{ github.workflow }}-${{ inputs.deploy_target }}
+  # Zruší starší běh stejné skupiny, pokud začne nový.
+  cancel-in-progress: true
+
+env:
+  IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+  IMAGE_REGISTRY_USER: ${{ github.actor }}
+  IMAGE_REGISTRY_PASSWORD: ${{ github.token }}
+  GITHUB_REPO: ${{ github.repository }}
+  IMAGE_NAME: smartiot
+  CONTAINER: ${{ IMAGE_REGISTRY }}/${{ IMAGE_NAME }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+###########################################################################
+# JOBS
+###########################################################################
+jobs:
+  deploy:
+    name: 'Deploy to ${{ inputs.deploy_target }} @${{ github.actor }}'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.deploy_target }}
+    timeout-minutes: 5
+
+    #strategy:
+    #  fail-fast: true
+    #  matrix:
+    #    target: [dev, stage, prod]
+
+    steps:
+      - run: echo "Starting kubectl deployment"
+      - run: env
+
+      - name: deploy to cluster
+        uses: steebchen/kubectl@v2.1.1
+        with: # defaults to latest kubectl binary version
+          config: ${{ secrets.KUBE_CONFIG_DATA }}
+          command: get pod
+
+      - name: deploy to cluster
+        uses: steebchen/kubectl@v2.1.1
+        background: true
+        with:
+          version: latest
+          config: ${{ secrets.KUBE_CONFIG_DATA }}
+          command: set image --record deployment/${{ IMAGE_NAME }} container=${{ CONTAINER }}
+
+      - name: verify deployment
+        uses: steebchen/kubectl@v2.1.1
+        with:
+          version: latest
+          config: ${{ secrets.KUBE_CONFIG_DATA }}
+          command: 'rollout status deployment/${{ IMAGE_NAME }}'

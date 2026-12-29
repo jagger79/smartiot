@@ -171,20 +171,9 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>src/main/docs/data-convertor-api.yaml</inputSpec>
+                            <inputSpec>docs/api/data-convertor-api.yaml</inputSpec>
                             <apiPackage>cz.smartiot.core.api</apiPackage>
                             <modelPackage>cz.smartiot.core.model</modelPackage>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>module1</id>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                        <configuration>
-                            <inputSpec>src/main/docs/data-convertor-api.yaml</inputSpec>
-                            <apiPackage>cz.smartiot.api.mqtt</apiPackage>
-                            <modelPackage>cz.smartiot.api.mqtt.model</modelPackage>
                         </configuration>
                     </execution>
                 </executions>
