@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  datasource:
+    #url: jdbc:postgresql://localhost:5432/smartiot
+    url: jdbc:postgresql://devel.osslite.cz:5433/smartiot
+    username: smartiot
+    password: smartiot
+    hikari:
+      schema: smartiot
+
+  # database upgrade
+  liquibase:
+    change-log: classpath:/db/changelog.xml
+    default-schema: smartiot

@@ -69,7 +69,8 @@ jobs:
 
       - shell: bash
         background: true
-        run: kubectl --kubeconfig=/tmp/config set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
+        run: kubectl --kubeconfig=/tmp/config create deployment ${{ env.IMAGE_NAME }} --image=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }} --port=8080
+      - run: kubectl --kubeconfig=/tmp/config expose deployment ${{ env.IMAGE_NAME }} --port=8080 --target-port=8080
 
       - run: kubectl --kubeconfig=/tmp/config rollout status deployment/${{ env.IMAGE_NAME }}
 
