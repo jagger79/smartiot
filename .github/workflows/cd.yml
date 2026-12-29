@@ -67,27 +67,6 @@ jobs:
       - run: kubectl --kubeconfig=/tmp/config set image deployment/${{ env.IMAGE_NAME }} ${{ env.IMAGE_NAME }}=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:latest
 
       - run: kubectl --kubeconfig=/tmp/config rollout status deployment/${{ env.IMAGE_NAME }}
-      - shell: bash
-        #background: true
-        run: kubectl --kubeconfig=/tmp/config create deployment ${{ env.IMAGE_NAME }} --image=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }} --port=8080
-
-#      - name: deploy to cluster
-#        uses: steebchen/kubectl@v2.1.1
-#        with: # defaults to latest kubectl binary version
-#          config: ${{ secrets.KUBE_CONFIG_DATA }}
-#          command: get pod
-#
-#      - name: deploy to cluster
-#        uses: steebchen/kubectl@v2.1.1
-#        background: true
-#        with:
-#          version: latest
-#          config: ${{ secrets.KUBE_CONFIG_DATA }}
-#          command: set image deployment/${{ env.IMAGE_NAME }} container=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}
-#
-#      - name: verify deployment
-#        uses: steebchen/kubectl@v2.1.1
-#        with:
-#          version: latest
-#          config: ${{ secrets.KUBE_CONFIG_DATA }}
-#          command: 'rollout status deployment/${{ env.IMAGE_NAME }}'
+      #- shell: bash
+      #  #background: true
+      #  run: kubectl --kubeconfig=/tmp/config create deployment ${{ env.IMAGE_NAME }} --image=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }} --port=8080
