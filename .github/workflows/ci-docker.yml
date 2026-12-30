@@ -21,9 +21,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }} # Oddělená skupina pro workflow a větev/tag.
   cancel-in-progress: true # Zruší starší běh stejné skupiny, pokud začne nový.
 
-env:
-  ARTIFACT_NAME: "application"
-
 #########################################################################################
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobs
 #########################################################################################
@@ -55,7 +52,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v8.0.2
         with:
-          name: ${{ env.ARTIFACT_NAME }}
+          #name: "application"
           path: .
 
       # List the directory with downloaded artifacts

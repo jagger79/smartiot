@@ -33,9 +33,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }} # Oddělená skupina pro workflow a větev/tag.
   cancel-in-progress: true # Zruší starší běh stejné skupiny, pokud začne nový.
 
-env:
-  ARTIFACT_NAME: "application"
-
 #########################################################################################
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobs
 #########################################################################################
@@ -74,7 +71,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: ${{ env.ARTIFACT_NAME }}
+          #name: "application"
           if-no-files-found: error
           path: |
             target/*-uber.jar
