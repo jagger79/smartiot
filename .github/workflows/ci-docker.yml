@@ -120,6 +120,11 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }} # Načte cache Buildx pro tuto image.
           cache-to: type=gha,mode=max,scope=${{ matrix.name }} # Uloží maximum vrstev do GitHub Actions cache.
 
+      # Stáhne zdrojový kód repozitáře na runner.
+      - name: Checkout
+        uses: actions/checkout@v7
+        if: ${{ github.ref == 'refs/heads/develop' }}
+
       - name: call deployment
         if: ${{ github.ref == 'refs/heads/develop' }}
 
