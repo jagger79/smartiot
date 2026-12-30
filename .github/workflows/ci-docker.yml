@@ -120,15 +120,9 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }} # Načte cache Buildx pro tuto image.
           cache-to: type=gha,mode=max,scope=${{ matrix.name }} # Uloží maximum vrstev do GitHub Actions cache.
 
-  deployment:
-    name: Deploy to kubernetes
-    if: ${{ github.ref == 'refs/heads/develop' }}
-    runs-on: ubuntu-latest
-    needs:
-      - build-publish-docker
-
-    steps:
       - name: call deployment
+        if: ${{ github.ref == 'refs/heads/develop' }}
+
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
