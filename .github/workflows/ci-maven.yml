@@ -26,7 +26,7 @@ on:
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
 permissions:
   contents: read # Umožňuje checkout a čtení zdrojového kódu.
-  packages: write # Umožňuje publikovat Docker image do GHCR.
+  #packages: write # Umožňuje publikovat Docker image do GHCR.
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency
 concurrency:
@@ -80,6 +80,14 @@ jobs:
             Dockerfile
 
       - name: call docker build
-        uses: ./.github/workflows/ci-docker.yml
-        with:
-          artifactId: ${{ steps.upload-artifact.outputs.artifact-id }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run ci-docker.yml \
+            --ref ${{ github.ref }} \
+            -f artifactId=${{ steps.upload-artifact.outputs.artifact-url }}
+
+      #- name: call docker build
+      #  uses: ./.github/workflows/ci-docker.yml
+      #  with:
+      #    artifactId: ${{ steps.upload-artifact.outputs.artifact-id }}
