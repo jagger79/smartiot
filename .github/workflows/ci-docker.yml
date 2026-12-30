@@ -124,9 +124,14 @@ jobs:
     name: Deploy to kubernetes
     if: ${{ github.ref == 'refs/heads/develop' }}
     runs-on: ubuntu-latest
+    needs:
+      - build-publish-docker
 
     steps:
-      - name: call deploy
-        uses: ./.github/workflows/cd.yml
-        with:
-          deployEnv: "dev"
+      - name: call deployment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run ci-docker.yml \
+            --ref ${{ github.ref }} \
+            -f deployEnv='dev'
