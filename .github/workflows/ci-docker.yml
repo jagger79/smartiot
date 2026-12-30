@@ -60,7 +60,7 @@ jobs:
     # Kroky pro sestavení a publikaci každé image.
     steps:
       - name: Download artifact
-        uses: actions/download-artifact@v7.0.0
+        uses: actions/download-artifact@v8
         with:
           run-id: '${{ inputs.runId }}'
           github-token: ${{ secrets.GITHUB_TOKEN }}
