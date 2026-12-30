@@ -4,12 +4,18 @@ name: CI Docker
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
-  workflow_run:
-    workflows: [ "CI Maven" ]
-    types: [ completed ]
+#  workflow_run:
+#    workflows: [ "CI Maven" ]
+#    types: [ completed ]
+
+  workflow_call:
+    inputs:
+      artifactId:
+        required: true
+        type: string
 
   # Umožňuje ruční spuštění z karty Actions v GitHubu.
-  workflow_dispatch:
+  #workflow_dispatch:
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
 permissions:
@@ -52,7 +58,8 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v7.0.0
         with:
-          name: "application"
+          #name: "application"
+          artifact-ids: ${{ inputs.artifactId }}
           path: .
 
       # List the directory with downloaded artifacts
