@@ -25,6 +25,7 @@ on:
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
 permissions:
+  actions: write
   contents: read # Umožňuje checkout a čtení zdrojového kódu.
   #packages: write # Umožňuje publikovat Docker image do GHCR.
 
