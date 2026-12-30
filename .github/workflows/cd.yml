@@ -8,10 +8,9 @@ name: Continuous Deployment
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
   workflow_run:
-    workflows:
-      - 'build-docker'
+    workflows: [ "*-docker" ]
     types:
-      - completed
+      - requested
     branches:
       - develop
 
