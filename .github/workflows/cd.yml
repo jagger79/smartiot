@@ -8,11 +8,9 @@ name: Continuous Deployment
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
   workflow_run:
-    workflows: [ "*-docker" ]
-    types:
-      - requested
-    branches:
-      - develop
+    workflows: [ "CI Docker" ]
+    types: [ completed ]
+    branches: [ develop ]
 
   # Umožňuje ruční spuštění z karty Actions v GitHubu.
   workflow_dispatch:
@@ -64,6 +62,7 @@ jobs:
       #- run: kubectl --kubeconfig=/tmp/config create deployment ${{ env.IMAGE_NAME }} --image=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }} --port=8080
       #- run: kubectl --kubeconfig=/tmp/config expose deployment ${{ env.IMAGE_NAME }} --port=8081 --target-port=8080
       - run: kubectl --kubeconfig=/tmp/config set image deployment/${{ env.IMAGE_NAME }} ${{ env.IMAGE_NAME }}=${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+      - run: kubectl --kubeconfig=/tmp/config rollout restart deployment ${{ env.IMAGE_NAME }}
 
       - run: kubectl --kubeconfig=/tmp/config rollout status deployment/${{ env.IMAGE_NAME }}
       - run: kubectl --kubeconfig=/tmp/config get pod

@@ -1,0 +1,81 @@
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+# https://docs.github.com/en/actions/reference/workflows-and-actions/variables
+name: CI Maven
+
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
+on:
+  push:
+    ## Workflow reaguje pouze na změny v těchto větvích.
+    #branches:
+    #  - master
+    #  - release/*
+    # Push musí zároveň změnit alespoň jednu z uvedených cest.
+    paths:
+      - "src/main/**"
+      - "Dockerfile"
+      - "pom*"
+      - ".github/**"
+
+  schedule:
+    - cron: '30 3 * * 1-5'
+      timezone: "Europe/Prague"
+
+  # Umožňuje ruční spuštění z karty Actions v GitHubu.
+  workflow_dispatch:
+
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
+permissions:
+  contents: read # Umožňuje checkout a čtení zdrojového kódu.
+  packages: write # Umožňuje publikovat Docker image do GHCR.
+
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }} # Oddělená skupina pro workflow a větev/tag.
+  cancel-in-progress: true # Zruší starší běh stejné skupiny, pokud začne nový.
+
+env:
+  ARTIFACT_NAME: "application"
+
+#########################################################################################
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobs
+#########################################################################################
+jobs:
+  # JAVA Build ##########################################################################
+  build-maven:
+    name: maven build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    # Výchozí adresář pro shellové příkazy v této úloze.
+    defaults:
+      run:
+        shell: bash
+
+    # Kroky backendové úlohy, provádějí se postupně.
+    steps:
+      # Stáhne zdrojový kód repozitáře na runner.
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      # Nainstaluje a nastaví Javu
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: pom.xml
+
+      # Sestaví Maven projekt
+      - name: Run Maven
+        run: chmod +x mvnw && ./mvnw clean verify -DskipTests
+
+      # Cache artifact to be passed to next job
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          if-no-files-found: error
+          path: |
+            target/*-uber.jar
+            Dockerfile

@@ -1,24 +1,12 @@
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 # https://docs.github.com/en/actions/reference/workflows-and-actions/variables
-name: Continuous Integration
+name: CI Docker
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
-  push:
-    ## Workflow reaguje pouze na změny v těchto větvích.
-    #branches:
-    #  - master
-    #  - release/*
-    # Push musí zároveň změnit alespoň jednu z uvedených cest.
-    paths:
-      - "src/main/**"
-      - "Dockerfile"
-      - "pom*"
-      - ".github/**"
-
-  schedule:
-    - cron: '30 3 * * 1-5'
-      timezone: "Europe/Prague"
+  workflow_run:
+    workflows: [ "CI Maven" ]
+    types: [ completed ]
 
   # Umožňuje ruční spuštění z karty Actions v GitHubu.
   workflow_dispatch:
@@ -33,57 +21,21 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }} # Oddělená skupina pro workflow a větev/tag.
   cancel-in-progress: true # Zruší starší běh stejné skupiny, pokud začne nový.
 
+env:
+  ARTIFACT_NAME: "application"
+
 #########################################################################################
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobs
 #########################################################################################
 jobs:
-  # JAVA Build ##########################################################################
-  build:
-    name: maven build
-    runs-on: ubuntu-latest
-
-    # Výchozí adresář pro shellové příkazy v této úloze.
-    defaults:
-      run:
-        shell: bash
-
-    # Kroky backendové úlohy, provádějí se postupně.
-    steps:
-      # Stáhne zdrojový kód repozitáře na runner.
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      # Nainstaluje a nastaví Javu
-      - name: Set up Java
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
-          cache-dependency-path: pom.xml
-
-      # Sestaví Maven projekt
-      - name: Run Maven
-        run: chmod +x mvnw && ./mvnw clean verify -DskipTests
-
-      # Cache artifact to be passed to next job
-      - name: Upload JAR
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: application
-          if-no-files-found: error
-          path: |
-            target/*-uber.jar
-            Dockerfile
-
   # Docker & push #######################################################################
-  build-docker:
+  build-publish-docker:
     name: Build and publish Docker
     timeout-minutes: 5
     if: github.event_name != 'pull_request'
     runs-on: [ ubuntu-latest ]
-    needs:
-      - build
+    #needs:
+    #  - build
 
     # Nastavení paralelního sestavení více image.
     strategy:
@@ -100,10 +52,10 @@ jobs:
 
     # Kroky pro sestavení a publikaci každé image.
     steps:
-      - name: Download JAR
+      - name: Download artifact
         uses: actions/download-artifact@v8.0.2
         with:
-          name: application
+          name: ${{ env.ARTIFACT_NAME }}
           path: .
 
       # List the directory with downloaded artifacts
