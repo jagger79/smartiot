@@ -1,6 +1,6 @@
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 # https://docs.github.com/en/actions/reference/workflows-and-actions/variables
-name: CI Docker
+name: Build Docker
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
