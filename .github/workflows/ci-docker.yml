@@ -50,7 +50,7 @@ jobs:
     # Kroky pro sestavení a publikaci každé image.
     steps:
       - name: Download artifact
-        uses: actions/download-artifact@v8.0.2
+        uses: actions/download-artifact@v7.0.0
         with:
           name: "application"
           path: .
