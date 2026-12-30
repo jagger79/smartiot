@@ -8,18 +8,18 @@ on:
   #    workflows: [ "CI Maven" ]
   #    types: [ completed ]
 
-  workflow_call:
-    inputs:
-      runId:
-        required: true
-        type: string
-
-  ## Umožňuje ruční spuštění z karty Actions v GitHubu.
-  #workflow_dispatch:
+  #workflow_call:
   #  inputs:
   #    runId:
   #      required: true
   #      type: string
+
+  ## Umožňuje ruční spuštění z karty Actions v GitHubu.
+  workflow_dispatch:
+    inputs:
+      runId:
+        required: true
+        type: string
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
 permissions:
