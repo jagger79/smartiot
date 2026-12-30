@@ -17,3 +17,4 @@ spring:
 logging:
   structured:
     ecs.service.environment: dev
+    format.console: null
