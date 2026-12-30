@@ -52,7 +52,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v8.0.2
         with:
-          #name: "application"
+          name: "application"
           path: .
 
       # List the directory with downloaded artifacts

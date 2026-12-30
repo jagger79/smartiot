@@ -71,7 +71,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          #name: "application"
+          name: "application"
           if-no-files-found: error
           retention-days: 1
           path: |
