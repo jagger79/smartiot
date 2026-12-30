@@ -132,6 +132,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh workflow run ci-docker.yml \
+          gh workflow run cd.yml \
             --ref ${{ github.ref }} \
             -f deployEnv='dev'
