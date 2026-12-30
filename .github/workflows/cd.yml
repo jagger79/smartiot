@@ -1,6 +1,6 @@
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 # https://docs.github.com/en/actions/reference/workflows-and-actions/variables
-name: 'Deploy: ${{ inputs.deployEnv }}'
+name: 'Deploy to cloud'
 
 ###########################################################################
 # Start events
