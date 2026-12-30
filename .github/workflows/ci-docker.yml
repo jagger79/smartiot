@@ -65,6 +65,7 @@ jobs:
           #name: "application"
           #artifact-ids: ${{ inputs.artifactId }}
           run-id: '${{ inputs.artifactId }}'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           #path: .
 
       # List the directory with downloaded artifacts
