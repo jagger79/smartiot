@@ -7,15 +7,18 @@ name: Continuous Deployment
 ###########################################################################
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
-  workflow_run:
-    workflows: [ "CI Docker" ]
-    types: [ completed ]
-    branches: [ develop ]
+  workflow_call:
+    inputs:
+      deployEnv:
+        description: "Target environment for deployment"
+        required: true
+        default: "dev"
+        type: string
 
   # Umožňuje ruční spuštění z karty Actions v GitHubu.
   workflow_dispatch:
     inputs:
-      deploy_target:
+      deployEnv:
         description: "Target environment for deployment"
         required: true
         default: "dev"
@@ -30,7 +33,7 @@ on:
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency
 concurrency:
   # Oddělená skupina pro workflow a větev/tag.
-  group: ${{ github.workflow }}-${{ inputs.deploy_target }}
+  group: ${{ github.workflow }}-${{ inputs.deployEnv }}
   # Zruší starší běh stejné skupiny, pokud začne nový.
   cancel-in-progress: true
 
@@ -39,9 +42,9 @@ concurrency:
 ###########################################################################
 jobs:
   deploy:
-    name: 'Deploy to ${{ inputs.deploy_target }} @${{ github.actor }}'
+    name: 'Deploy to ${{ inputs.deployEnv }} @${{ github.actor }}'
     runs-on: ubuntu-latest
-    environment: ${{ inputs.deploy_target }}
+    environment: ${{ inputs.deployEnv }}
     timeout-minutes: 5
 
     env:
@@ -50,7 +53,7 @@ jobs:
       KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
 
     steps:
-      - run: echo "Starting kubectl deployment, env='${{ inputs.deploy_target }}'"
+      - run: echo "Starting kubectl deployment..."
       - run: |
           version=$(curl -Ls https://dl.k8s.io/release/stable.txt)
            curl -sLO "https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl" -o kubectl

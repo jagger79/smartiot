@@ -10,16 +10,16 @@ on:
 
   workflow_call:
     inputs:
-      artifactId:
+      runId:
         required: true
         type: string
 
-  # Umožňuje ruční spuštění z karty Actions v GitHubu.
-  workflow_dispatch:
-    inputs:
-      artifactId:
-        required: true
-        type: string
+  ## Umožňuje ruční spuštění z karty Actions v GitHubu.
+  #workflow_dispatch:
+  #  inputs:
+  #    runId:
+  #      required: true
+  #      type: string
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions
 permissions:
@@ -62,11 +62,8 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v7.0.0
         with:
-          #name: "application"
-          #artifact-ids: ${{ inputs.artifactId }}
-          run-id: '${{ inputs.artifactId }}'
+          run-id: '${{ inputs.runId }}'
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          #path: .
 
       # List the directory with downloaded artifacts
       - name: "list env & dir"
@@ -122,3 +119,14 @@ jobs:
           labels: ${{ steps.docker-metadata.outputs.labels }} # Přidá metadata labels vytvořené krokem meta.
           cache-from: type=gha,scope=${{ matrix.name }} # Načte cache Buildx pro tuto image.
           cache-to: type=gha,mode=max,scope=${{ matrix.name }} # Uloží maximum vrstev do GitHub Actions cache.
+
+  deployment:
+    name: Deploy to kubernetes
+    if: ${{ github.ref == 'refs/heads/develop' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: call deploy
+        uses: ./.github/workflows/cd.yml
+        with:
+          deployEnv: "dev"
