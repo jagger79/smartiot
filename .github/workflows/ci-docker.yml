@@ -4,9 +4,9 @@ name: CI Docker
 
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
-#  workflow_run:
-#    workflows: [ "CI Maven" ]
-#    types: [ completed ]
+  #  workflow_run:
+  #    workflows: [ "CI Maven" ]
+  #    types: [ completed ]
 
   workflow_call:
     inputs:
@@ -63,8 +63,9 @@ jobs:
         uses: actions/download-artifact@v7.0.0
         with:
           #name: "application"
-          artifact-ids: ${{ inputs.artifactId }}
-          path: .
+          #artifact-ids: ${{ inputs.artifactId }}
+          run-id: '${{ inputs.artifactId }}'
+          #path: .
 
       # List the directory with downloaded artifacts
       - name: "list env & dir"

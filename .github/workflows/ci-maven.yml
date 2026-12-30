@@ -86,7 +86,9 @@ jobs:
         run: |
           gh workflow run ci-docker.yml \
             --ref ${{ github.ref }} \
-            -f artifactId=${{ steps.upload-artifact.outputs.artifact-url }}
+            -f artifactId='${{ github.run_id }}'
+
+      #            -f artifactId=${{ steps.upload-artifact.outputs.artifact-url }}
 
       #- name: call docker build
       #  uses: ./.github/workflows/ci-docker.yml
