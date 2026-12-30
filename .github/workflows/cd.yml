@@ -34,11 +34,6 @@ concurrency:
   # Zruší starší běh stejné skupiny, pokud začne nový.
   cancel-in-progress: true
 
-env:
-  IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
-  IMAGE_NAME: "smartiot"
-  KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
-
 ###########################################################################
 # JOBS
 ###########################################################################
@@ -49,8 +44,13 @@ jobs:
     environment: ${{ inputs.deploy_target }}
     timeout-minutes: 5
 
+    env:
+      IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+      IMAGE_NAME: "smartiot"
+      KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
+
     steps:
-      - run: echo "Starting kubectl deployment"
+      - run: echo "Starting kubectl deployment, env='${{ inputs.deploy_target }}'"
       - run: |
           version=$(curl -Ls https://dl.k8s.io/release/stable.txt)
            curl -sLO "https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl" -o kubectl
