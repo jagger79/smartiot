@@ -35,4 +35,3 @@ public class ZigbeeController {
         return ResponseEntity.ok(service.permit(duration));
     }
 }
-
