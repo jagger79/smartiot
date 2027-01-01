@@ -35,14 +35,24 @@ concurrency:
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobs
 #########################################################################################
 jobs:
+  approve-docker-publish:
+    name: Approve Docker publish
+    if: github.ref != 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment:
+      name: docker-publish
+    steps:
+      - name: Wait for approval
+        run: echo "Docker publish approved."
+
   # Docker & push #######################################################################
   build-publish-docker:
     name: Build and publish Docker
     timeout-minutes: 5
-    if: github.event_name != 'pull_request'
+    if: ${{ always() && github.event_name != 'pull_request' && (needs.approve-docker-publish.result == 'success' || needs.approve-docker-publish.result == 'skipped') }}
     runs-on: [ ubuntu-latest ]
-    #needs:
-    #  - build
+    needs:
+      - approve-docker-publish
 
     # Nastavení paralelního sestavení více image.
     strategy:
