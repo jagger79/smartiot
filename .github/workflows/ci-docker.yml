@@ -5,7 +5,7 @@ name: Build and Publish Docker
 # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
 on:
   #  workflow_run:
-  #    workflows: [ "CI Maven" ]
+  #    workflows: [ "Build Java" ]
   #    types: [ completed ]
 
   #workflow_call:
@@ -133,11 +133,8 @@ jobs:
       # Stáhne zdrojový kód repozitáře na runner.
       - name: Checkout
         uses: actions/checkout@v7
-        if: ${{ github.ref == 'refs/heads/develop' }}
 
       - name: call deployment
-        if: ${{ github.ref == 'refs/heads/develop' }}
-
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
